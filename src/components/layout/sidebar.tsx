@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, FolderKanban, FolderTree, CalendarClock,
   Wallet, Activity, ShieldCheck, Menu, X, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTheme } from "next-themes";
+import { Sun, Moon } from "lucide-react";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -23,9 +25,16 @@ const ADMIN_NAV = [
   { href: "/admin/logs", label: "Audit Logs", icon: ShieldCheck },
 ];
 
+
 export function Sidebar({ role }: { role: "ADMIN" | "SALES_EXECUTIVE" }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+useEffect(() => {
+  setMounted(true);
+}, []);
 
   const Nav = (
     <nav className="flex flex-col gap-1 px-3 py-4">
@@ -37,6 +46,18 @@ export function Sidebar({ role }: { role: "ADMIN" | "SALES_EXECUTIVE" }) {
           <div className="text-sm font-semibold leading-tight">YaSu Venture</div>
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">CRM</div>
         </div>
+        {mounted && (
+  <button
+    onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+    className="ml-auto rounded-md border p-2 hover:bg-accent"
+  >
+    {theme === "dark" ? (
+      <Sun className="h-4 w-4" />
+    ) : (
+      <Moon className="h-4 w-4" />
+    )}
+  </button>
+)}
       </div>
       {NAV.map((i) => {
         const active = pathname === i.href || pathname.startsWith(i.href + "/");
